@@ -1,22 +1,45 @@
 import { Button, Flex, Grid, Spinner, Text } from '@sanity/ui';
-import { useEffect, useRef, useState } from 'react';
-import AutoSizer, { type Size } from 'react-virtualized-auto-sizer';
-import { FixedSizeList as List } from 'react-window';
+import { useEffect, useState } from 'react';
+import { List } from 'react-window';
 import { styled } from 'styled-components';
 import { ALL_CONFIGURATIONS_PROVIDER } from '../constants/config';
 import useMedia from '../hooks/useMedia';
 import { listToMatrix } from '../utils/helpers';
 import type { IconObject, IconObjectArray } from '../types';
-import type { CSSProperties } from 'react';
+import type { ReactNode } from 'react';
+import type { RowComponentProps } from 'react-window';
 
 const Wrapper = styled.section`
-  min-height: 200px;
+  height: 200px;
   width: 100%;
   position: relative;
 `;
+
+type RowProps = {
+  rows: IconObjectArray[];
+  renderIcon: (icon: IconObject) => ReactNode;
+};
+
+const Row = ({
+  index,
+  style,
+  rows,
+  renderIcon,
+}: RowComponentProps<RowProps>) => {
+  return (
+    <Grid
+      key={index.toString()}
+      style={style}
+      columns={[1, 2, 4, 6]}
+      gap={[1, 1, 1, 1]}
+    >
+      {rows[index].map(renderIcon)}
+    </Grid>
+  );
+};
 export type SearchResultsOnSelectCallback = (
   icon: IconObject,
-  ele: HTMLButtonElement
+  ele: HTMLButtonElement,
 ) => void;
 
 interface ISearchResults {
@@ -43,59 +66,38 @@ const SearchResults = ({
     // Column counts (relates to above media queries by array index)
     [6, 4, 2],
     // Default column count
-    1
+    1,
   );
-
-  useEffect(() => {
-    updateIcons(COLUMNS_COUNT);
-  }, [results]);
 
   const getFiltered = (items: IconObjectArray) => {
     if (!filter || filter === ALL_CONFIGURATIONS_PROVIDER) return items;
     return items.filter((item) => item.provider === filter);
   };
-  function updateIcons(cols: number) {
+
+  const updateIcons = (cols: number) => {
     const icons = getFiltered(results);
     const mappedIcons = listToMatrix(Object.values(icons), cols);
     setFiltered(mappedIcons);
-  }
-
-  const createIconButton = (icon: IconObject) => {
-    const buttonRef = useRef<HTMLButtonElement>(null);
-
-    return (
-      <Button
-        ref={buttonRef} // <--here
-        key={icon.provider.concat(icon.name)}
-        mode="ghost"
-        onClick={() => onSelect(icon, buttonRef.current!)}
-        text={<icon.component />}
-        style={{ marginTop: '5px' }}
-        selected={
-          !!selected &&
-          selected.provider === icon.provider &&
-          icon.name === selected.name
-        }
-      />
-    );
   };
 
-  const Row = ({ index, style }: { index: number; style: CSSProperties }) => {
-    return (
-      <Grid
-        key={index.toString()}
-        style={style}
-        columns={[1, 2, 4, 6]}
-        gap={[1, 1, 1, 1]}
-      >
-        {filtered[index].map(createIconButton)}
-      </Grid>
-    );
-  };
-
-  const onResize = () => {
+  useEffect(() => {
     updateIcons(COLUMNS_COUNT);
-  };
+  }, [results, COLUMNS_COUNT]);
+
+  const createIconButton = (icon: IconObject) => (
+    <Button
+      key={icon.provider.concat(icon.name)}
+      mode="ghost"
+      onClick={(event) => onSelect(icon, event.currentTarget)}
+      text={<icon.component />}
+      style={{ marginTop: '5px' }}
+      selected={
+        !!selected &&
+        selected.provider === icon.provider &&
+        icon.name === selected.name
+      }
+    />
+  );
 
   return (
     <Wrapper>
@@ -109,18 +111,14 @@ const SearchResults = ({
         </Flex>
       )}
       {!loading && !!filtered.length && (
-        <AutoSizer onResize={onResize}>
-          {({ height, width }: Size) => (
-            <List
-              height={height}
-              itemCount={filtered.length}
-              itemSize={45}
-              width={width}
-            >
-              {Row}
-            </List>
-          )}
-        </AutoSizer>
+        <List
+          rowComponent={Row}
+          rowCount={filtered.length}
+          rowHeight={45}
+          rowProps={{ rows: filtered, renderIcon: createIconButton }}
+          defaultHeight={200}
+          style={{ height: '100%' }}
+        />
       )}
       {!loading && !filtered.length && (
         <Flex

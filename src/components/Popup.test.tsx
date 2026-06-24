@@ -9,7 +9,7 @@ describe('Popup', () => {
     const { getByText } = render(
       <Popup onClose={mockOnClose} isOpen>
         <div>Test content</div>
-      </Popup>
+      </Popup>,
     );
     expect(getByText('Test content')).toBeInTheDocument();
   });
@@ -18,7 +18,7 @@ describe('Popup', () => {
     const { queryByText } = render(
       <Popup onClose={mockOnClose} isOpen={false}>
         <div>Test content</div>
-      </Popup>
+      </Popup>,
     );
     expect(queryByText('Test content')).not.toBeInTheDocument();
   });
@@ -28,7 +28,7 @@ describe('Popup', () => {
     const { getByRole } = render(
       <Popup onClose={mockOnClose} isOpen>
         <div>Test content</div>
-      </Popup>
+      </Popup>,
     );
     await user.click(getByRole('button'));
     expect(mockOnClose).toHaveBeenCalled();
