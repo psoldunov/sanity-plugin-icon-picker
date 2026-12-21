@@ -1,6 +1,6 @@
 import decamelize from 'decamelize';
-import type { ComponentType } from 'react';
 import * as F7 from 'framework7-icons/react';
+import type { ComponentType } from 'react';
 import { ICON_HEIGHT, ICON_WIDTH } from '../constants';
 import type { FormatFunction, ProviderConfiguration } from '../types';
 import { createTags } from '../utils/tags';
