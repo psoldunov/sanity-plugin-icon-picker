@@ -29,8 +29,8 @@ import { defineConfig } from 'sanity';
 import { iconPicker } from '@psoldunov/sanity-plugin-icon-picker';
 
 export default defineConfig({
-  //...
-  plugins: [iconPicker()],
+	//...
+	plugins: [iconPicker()],
 });
 ```
 

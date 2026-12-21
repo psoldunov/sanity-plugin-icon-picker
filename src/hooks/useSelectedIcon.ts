@@ -1,26 +1,26 @@
+import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useState } from 'react';
 import type { IconObject, IconObjectArray } from '../types';
-import type { Dispatch, SetStateAction } from 'react';
 
 interface UseSelectedIconResult {
-  selected: IconObject | null;
-  setSelected: Dispatch<SetStateAction<IconObject | null>>;
+	selected: IconObject | null;
+	setSelected: Dispatch<SetStateAction<IconObject | null>>;
 }
 
 function getIconByValue(name: string, icons: IconObjectArray) {
-  const found = icons.find((icon) => icon.name === name);
-  return found || null;
+	const found = icons.find((icon) => icon.name === name);
+	return found || null;
 }
 
 export const useSelectedIcon = (
-  iconName: string,
-  results: IconObjectArray,
+	iconName: string,
+	results: IconObjectArray,
 ): UseSelectedIconResult => {
-  const [selected, setSelected] = useState<IconObject | null>(null);
+	const [selected, setSelected] = useState<IconObject | null>(null);
 
-  useEffect(() => {
-    setSelected(getIconByValue(iconName, results));
-  }, [results]);
+	useEffect(() => {
+		setSelected(getIconByValue(iconName, results));
+	}, [results]);
 
-  return { selected, setSelected };
+	return { selected, setSelected };
 };
