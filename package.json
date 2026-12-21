@@ -35,7 +35,6 @@
 	],
 	"scripts": {
 		"build": "plugin-kit verify-package --silent && pkg-utils build --strict --check --clean",
-		"clean": "rimraf dist",
 		"lint": "biome lint --write .",
 		"lint:check": "biome lint .",
 		"format": "biome format --write .",
@@ -55,9 +54,7 @@
 		"decamelize": "^7.0.0",
 		"framework7-icons": "^5.0.5",
 		"react-icons": "^5.7.0",
-		"react-window": "^2.5.7",
-		"sanity": "^7.1.0",
-		"styled-components": "^6.7.0"
+		"react-window": "^2.5.7"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
@@ -74,22 +71,22 @@
 		"caniuse-lite": "^1.0.30001835",
 		"husky": "^9.1.7",
 		"jsdom": "^31.3.0",
-		"npm-run-all": "^4.1.5",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"react-is": "^19.3.1",
-		"rimraf": "^6.1.6",
+		"sanity": "^7.1.0",
+		"styled-components": "^6.7.0",
 		"typescript": "^7.1.2",
 		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
-		"react": "^18.2 || ^19",
-		"react-dom": "^18.2 || ^19",
-		"react-is": "^18.2 || ^19",
-		"sanity": ">=4.21.0"
+		"react": "^19.2.2",
+		"react-dom": "^19.2.2",
+		"sanity": ">=6.9.2",
+		"styled-components": "^6.1.15"
 	},
 	"engines": {
-		"node": ">=20"
+		"node": ">=22.12"
 	},
 	"overrides": {
 		"react": "$react",
@@ -105,10 +102,7 @@
 	"sanityExchangeUrl": "https://www.sanity.io/plugins/icon-picker",
 	"sanityPlugin": {
 		"verifyPackage": {
-			"nodeEngine": false,
-			"tsconfig": false,
 			"eslintImports": false,
-			"peerDependencies": false,
 			"oxfmt": false,
 			"oxlint": false
 		}
