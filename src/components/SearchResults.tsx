@@ -30,7 +30,7 @@ const Row = ({
     <Grid
       key={index.toString()}
       style={style}
-      columns={[1, 2, 4, 6]}
+      gridTemplateColumns={[1, 2, 4, 6]}
       gap={[1, 1, 1, 1]}
     >
       {rows[index].map(renderIcon)}

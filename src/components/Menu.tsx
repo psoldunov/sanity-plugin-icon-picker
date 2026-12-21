@@ -1,5 +1,6 @@
-import { AddIcon } from '@sanity/icons';
-import { Button, MenuButton, MenuItem, Menu as SanityMenu } from '@sanity/ui';
+import { AddIcon } from '@sanity/icons/Add';
+import { Button } from '@sanity/ui';
+import { MenuButton, MenuItem, Menu as SanityMenu } from '@sanity/ui/menu';
 import type { IconObject } from '../types';
 
 export enum Action {
