@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { ALL_CONFIGURATIONS_PROVIDER } from '../../constants/config';
+import type React from 'react';
 import type { ReactElement } from 'react';
 
 interface ITabsContext {
@@ -11,7 +12,7 @@ const TabsContext = createContext<ITabsContext | undefined>(undefined);
 
 export const TabsProvider = ({ children }: { children: ReactElement }) => {
   const [selectedTabId, setSelectedTabId] = useState<string>(
-    ALL_CONFIGURATIONS_PROVIDER
+    ALL_CONFIGURATIONS_PROVIDER,
   );
 
   return (

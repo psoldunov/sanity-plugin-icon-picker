@@ -25,14 +25,14 @@ describe('SearchBar', () => {
 
   it('renders correctly', () => {
     const { getByPlaceholderText } = render(
-      <SearchBar value="" onChange={mockOnChangeHandler} />
+      <SearchBar value="" onChange={mockOnChangeHandler} />,
     );
     expect(getByPlaceholderText('Search Icons')).toBeInTheDocument();
   });
 
   it('renders value prop', () => {
     const { getByDisplayValue } = render(
-      <SearchBar value="test value" onChange={mockOnChangeHandler} />
+      <SearchBar value="test value" onChange={mockOnChangeHandler} />,
     );
     expect(getByDisplayValue('test value')).toBeInTheDocument();
   });
@@ -44,7 +44,7 @@ describe('SearchBar', () => {
       SearchBar,
       {
         value: INITIAL_VALUE,
-      }
+      },
     );
 
     const input = getByPlaceholderText('Search Icons');
@@ -57,7 +57,7 @@ describe('SearchBar', () => {
         target: expect.objectContaining({
           value,
         }),
-      })
+      }),
     );
   });
 });

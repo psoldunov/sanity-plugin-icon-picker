@@ -10,7 +10,7 @@ const convertFormat: FormatFunction = (name, options = {}) => {
   const separator = '_';
   const prefix = name.replace(/([a-z])([0-9])/i, `$1${separator}$2`);
 
-  return decamelize(prefix, separator);
+  return decamelize(prefix, { separator });
 };
 
 const iconStyle = { width: ICON_WIDTH, height: ICON_HEIGHT, fontSize: '20px' };

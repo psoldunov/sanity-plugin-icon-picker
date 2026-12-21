@@ -37,7 +37,7 @@ const IconPicker = ({
 
   const setIcon: SearchResultsOnSelectCallback = (
     icon: IconObject,
-    ele: HTMLButtonElement
+    ele: HTMLButtonElement,
   ) => {
     if (selected && icon.name === selected.name) return unsetIcon();
 

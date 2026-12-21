@@ -6,7 +6,7 @@ import type { ReactElement } from 'react';
 type Preview = Pick<IconObject, 'provider' | 'name'> & {
   options?: IconPickerOptions;
 };
-// eslint-disable-next-line react/display-name
+
 export const preview = ({
   provider,
   name,
@@ -26,10 +26,10 @@ export const preview = ({
 export const migrateIconName = (
   name: string,
   provider: string,
-  format?: 'react'
+  format?: 'react',
 ): string => {
   const found = getIcons({ outputFormat: format }).find(
-    (icon) => icon.provider === provider && icon.tags.includes(name)
+    (icon) => icon.provider === provider && icon.tags.includes(name),
   );
 
   if (!name) {
@@ -37,7 +37,7 @@ export const migrateIconName = (
   }
   if (!found) {
     throw new Error(
-      `Icon with name ${name} for provider ${provider} not found!`
+      `Icon with name ${name} for provider ${provider} not found!`,
     );
   }
   const [reactName, defaultName] = found.tags;

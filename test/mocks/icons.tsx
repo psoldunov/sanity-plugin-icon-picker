@@ -13,5 +13,5 @@ export const createMockIcon = (icon: MockIcon = {}) => ({
 
 export const createMockIconArray = (
   numberOfIcons: number,
-  icon: MockIcon = {}
+  icon: MockIcon = {},
 ) => new Array(numberOfIcons).fill(null).map(() => createMockIcon(icon));

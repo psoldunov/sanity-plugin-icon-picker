@@ -24,7 +24,7 @@ export const useQuery: UseQueryProps = (options) => {
 
   const debouncedFetchIcons = useDebouncedCallback(() => {
     const queryResults = icons.filter(({ name }) =>
-      name.toLowerCase().includes(query.toLowerCase())
+      name.toLowerCase().includes(query.toLowerCase()),
     );
     setResults(queryResults);
     setLoading(false);

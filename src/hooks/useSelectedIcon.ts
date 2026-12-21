@@ -14,7 +14,7 @@ function getIconByValue(name: string, icons: IconObjectArray) {
 
 export const useSelectedIcon = (
   iconName: string,
-  results: IconObjectArray
+  results: IconObjectArray,
 ): UseSelectedIconResult => {
   const [selected, setSelected] = useState<IconObject | null>(null);
 
