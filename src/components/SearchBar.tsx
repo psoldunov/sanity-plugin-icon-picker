@@ -8,6 +8,14 @@ interface ISearchBar {
 	onChange: SearchBarOnChange;
 }
 
+/**
+ * Text input for the icon search query.
+ *
+ * @param props - Component props.
+ * @param props.value - Current query text.
+ * @param props.onChange - Called when the editor types.
+ * @returns The search input.
+ */
 const SearchBar = ({ value, onChange }: ISearchBar) => {
 	return (
 		<TextInput

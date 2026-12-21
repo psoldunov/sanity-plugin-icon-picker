@@ -7,6 +7,15 @@ interface IPopup {
 	isOpen: boolean;
 }
 
+/**
+ * Dialog that holds the icon search.
+ *
+ * @param props - Component props.
+ * @param props.onClose - Called when the editor closes the dialog.
+ * @param props.children - Dialog content.
+ * @param props.isOpen - Whether the dialog is shown.
+ * @returns The dialog, or `null` while closed.
+ */
 const Popup = ({ onClose, children, isOpen }: IPopup) => {
 	if (!isOpen) return null;
 	return (

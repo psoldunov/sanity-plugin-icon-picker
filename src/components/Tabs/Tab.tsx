@@ -6,6 +6,13 @@ import { useTabs } from './useTabs';
 interface TabProps {
 	provider: string;
 }
+/**
+ * Tab button for one provider.
+ *
+ * @param props - Component props.
+ * @param props.provider - Provider the tab selects.
+ * @returns The tab, titled after the provider.
+ */
 export const Tab = ({ provider }: TabProps) => {
 	const options = useOptions();
 	const { selectedTabId, setSelectedTabId } = useTabs();
