@@ -4,14 +4,14 @@ import type { IconObject } from '../../src/types';
 type MockIcon = Partial<IconObject>;
 
 export const createMockIcon = (icon: MockIcon = {}) => ({
-  provider: 'te',
-  name: 'Test',
-  component: () => <FaBeer />,
-  tags: ['FaBeer', 'beer'],
-  ...icon,
+	provider: 'te',
+	name: 'Test',
+	component: () => <FaBeer />,
+	tags: ['FaBeer', 'beer'],
+	...icon,
 });
 
 export const createMockIconArray = (
-  numberOfIcons: number,
-  icon: MockIcon = {},
+	numberOfIcons: number,
+	icon: MockIcon = {},
 ) => new Array(numberOfIcons).fill(null).map(() => createMockIcon(icon));
