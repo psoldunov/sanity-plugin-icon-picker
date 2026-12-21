@@ -1,4 +1,4 @@
-import { Icon, type IconSymbol, icons } from '@sanity/icons';
+import { Icon, type IconSymbol, iconImports, icons } from '@sanity/icons';
 import { ICON_HEIGHT, ICON_WIDTH } from '../constants';
 import type { FormatFunction, ProviderConfiguration } from '../types';
 
@@ -46,6 +46,7 @@ const configuration: ProviderConfiguration = {
 					<Icon symbol={key} width={ICON_WIDTH} height={ICON_HEIGHT} />
 				),
 				tags: [reactName, key],
+				load: () => iconImports[key](),
 			};
 		}),
 };

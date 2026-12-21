@@ -4,6 +4,7 @@ import {
 	ALL_CONFIGURATIONS_TITLE,
 } from '../constants';
 import type {
+	IconObject,
 	IconObjectArray,
 	IconPickerOptions,
 	ProviderConfiguration,
@@ -27,6 +28,30 @@ export function getSupportedProviders(
 	];
 
 	return providers.length ? providers : builtIn;
+}
+
+/**
+ * Finds the icon a stored value points at.
+ *
+ * @remarks
+ * An exact name match beats a tag match, because custom configurations can
+ * give an icon a tag that equals another icon's name.
+ *
+ * @param icons - Icons to search.
+ * @param provider - Stored provider id.
+ * @param name - Stored icon name.
+ * @returns The icon of `provider` named `name`, else the first one tagged `name`, else undefined.
+ */
+export function findStoredIcon(
+	icons: IconObjectArray,
+	provider: string,
+	name: string,
+): IconObject | undefined {
+	const ofProvider = icons.filter((icon) => icon.provider === provider);
+	return (
+		ofProvider.find((icon) => icon.name === name) ??
+		ofProvider.find((icon) => icon.tags.includes(name))
+	);
 }
 
 /**

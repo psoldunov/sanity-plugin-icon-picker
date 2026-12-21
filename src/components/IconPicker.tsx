@@ -11,7 +11,8 @@ import {
 import { OptionsProvider } from '../hooks/useOptions';
 import { useQuery } from '../hooks/useQuery';
 import type { IconObject, IconPickerOptions } from '../types';
-import { getSupportedProviders } from '../utils/helpers';
+import { readLoadedSvg } from '../utils/glyph';
+import { findStoredIcon, getSupportedProviders } from '../utils/helpers';
 import type { MenuClickCallback } from './Menu';
 import Menu, { Action } from './Menu';
 import Popup from './Popup';
@@ -46,11 +47,7 @@ const IconPicker = ({
 
 	const selected = useMemo<IconObject | null>(() => {
 		if (!value.name) return null;
-		const found = icons.find(
-			(icon) =>
-				icon.provider === value.provider &&
-				(icon.name === value.name || icon.tags.includes(value.name)),
-		);
+		const found = findStoredIcon(icons, value.provider, value.name);
 		if (found) return found;
 		return {
 			provider: value.provider,
@@ -75,7 +72,7 @@ const IconPicker = ({
 	 *
 	 * @param icon - Icon the editor picked.
 	 * @param ele - Button that holds the rendered icon, used to read its svg.
-	 * @returns Nothing; does nothing while the field is read-only.
+	 * @returns Nothing; with `storeSvg` and a lazy icon the write happens once the glyph has loaded.
 	 */
 	const setIcon: SearchResultsOnSelectCallback = (
 		icon: IconObject,
@@ -89,18 +86,25 @@ const IconPicker = ({
 		)
 			return unsetIcon();
 
-		const svg = options.storeSvg
-			? ele.querySelector('svg')?.outerHTML
-			: undefined;
+		/**
+		 * Writes the picked icon to the field.
+		 *
+		 * @param svg - Markup to store; the stored svg is cleared when missing.
+		 * @returns Nothing.
+		 */
+		const commit = (svg?: string) =>
+			onChange([
+				setIfMissing({
+					_type: schemaType.name,
+				}),
+				set(icon.name, ['name']),
+				set(icon.provider, ['provider']),
+				svg ? set(svg, ['svg']) : unset(['svg']),
+			]);
 
-		onChange([
-			setIfMissing({
-				_type: schemaType.name,
-			}),
-			set(icon.name, ['name']),
-			set(icon.provider, ['provider']),
-			svg ? set(svg, ['svg']) : unset(['svg']),
-		]);
+		if (!options.storeSvg) return commit();
+		if (!icon.load) return commit(ele.querySelector('svg')?.outerHTML);
+		void readLoadedSvg(icon.load, ele).then(commit);
 	};
 
 	/**

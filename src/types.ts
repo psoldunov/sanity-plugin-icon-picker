@@ -13,6 +13,7 @@ export interface IconObject {
 	name: string;
 	component: () => ReactElement;
 	tags: string[];
+	load?: () => Promise<unknown>;
 }
 
 type ConfigurationIconObject = Omit<IconObject, 'provider'>;

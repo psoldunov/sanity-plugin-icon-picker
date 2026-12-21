@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import type { IconObject, IconPickerOptions } from '../../types';
-import { configurationFromProvider } from '../helpers';
+import { configurationFromProvider, findStoredIcon } from '../helpers';
 import { getProviderIcons } from '../icons';
 
 type Preview = Pick<IconObject, 'provider' | 'name'> & {
@@ -28,10 +28,11 @@ export const preview = ({
 	const config = configurationFromProvider(provider, options);
 	if (!config) return null;
 
-	const icons = getProviderIcons(config, options);
-	const found =
-		icons.find((icon) => icon.name === name) ??
-		icons.find((icon) => icon.tags.includes(name));
+	const found = findStoredIcon(
+		getProviderIcons(config, options),
+		provider,
+		name,
+	);
 	return found?.component() || null;
 };
 

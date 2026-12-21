@@ -1,10 +1,19 @@
 import userEvent from '@testing-library/user-event';
+import { lazy, Suspense } from 'react';
 import type { ObjectInputProps } from 'sanity';
 import { set, setIfMissing, unset } from 'sanity';
 import { setupGlobalMatchMedia } from '../../test/mocks/globals';
 import { render, screen } from '../../test/utils';
 import type { IconObject } from '../types';
 import IconPicker from './IconPicker';
+
+const glyph = vi.hoisted(() => {
+	let resolve: (module: unknown) => void = () => undefined;
+	const loaded = new Promise<unknown>((done) => {
+		resolve = done;
+	});
+	return { loaded, resolve };
+});
 
 vi.mock('../utils/icons', () => {
 	/**
@@ -20,7 +29,36 @@ vi.mock('../utils/icons', () => {
 		tags: [name],
 		component: () => <svg data-icon={`${provider}-${name}`} />,
 	});
-	const icons = [makeIcon('aa', 'home'), makeIcon('bb', 'home')];
+	const Glyph = lazy(async () => {
+		await glyph.loaded;
+		return {
+			default: () => (
+				// biome-ignore lint/a11y/noSvgWithoutTitle: test glyph, markup is asserted verbatim
+				<svg data-icon='cc-lazy'>
+					<path d='M0 0' />
+				</svg>
+			),
+		};
+	});
+	const lazyIcon: IconObject = {
+		provider: 'cc',
+		name: 'lazy',
+		tags: ['lazy'],
+		load: () => glyph.loaded,
+		component: () => (
+			<Suspense fallback={<svg data-icon='cc-lazy' />}>
+				<Glyph />
+			</Suspense>
+		),
+	};
+	const rocket: IconObject = { ...makeIcon('dd', 'rocket'), tags: ['alias'] };
+	const icons = [
+		makeIcon('aa', 'home'),
+		makeIcon('bb', 'home'),
+		lazyIcon,
+		rocket,
+		makeIcon('dd', 'alias'),
+	];
 	return { getIcons: () => icons };
 });
 
@@ -169,6 +207,38 @@ describe('IconPicker', () => {
 		expect(screen.queryByText('Add icon')).not.toBeInTheDocument();
 		await user.click(screen.getByRole('button'));
 		await user.click(screen.getByText('Delete'));
+
+		expect(onChange).toHaveBeenCalledWith(unset());
+	});
+
+	it('stores the loaded glyph when a lazy icon is clicked before it loads', async () => {
+		const user = userEvent.setup();
+		const onChange = renderPicker({
+			schemaType: { name: 'iconPicker', options: { storeSvg: true } },
+		} as unknown as Partial<ObjectInputProps>);
+
+		await user.click(screen.getByText('Add icon'));
+		await user.click(await findIconButton('cc-lazy'));
+		glyph.resolve({});
+
+		await vi.waitFor(() => expect(onChange).toHaveBeenCalled());
+		expect(onChange).toHaveBeenCalledWith([
+			setIfMissing({ _type: 'iconPicker' }),
+			set('lazy', ['name']),
+			set('cc', ['provider']),
+			set('<svg data-icon="cc-lazy"><path d="M0 0"></path></svg>', ['svg']),
+		]);
+	});
+
+	it('selects the icon named like the stored value before one that only has it as a tag', async () => {
+		const user = userEvent.setup();
+		const onChange = renderPicker({
+			value: { _type: 'iconPicker', provider: 'dd', name: 'alias' },
+		} as Partial<ObjectInputProps>);
+
+		await user.click(screen.getByRole('button'));
+		await user.click(screen.getByText('Edit'));
+		await user.click(await findIconButton('dd-alias'));
 
 		expect(onChange).toHaveBeenCalledWith(unset());
 	});
