@@ -4,6 +4,12 @@ import { render } from '../../../test/utils';
 import { OptionsProvider } from '../../hooks/useOptions';
 import { TabList, TabPanel, Tabs } from '.';
 
+/**
+ * Renders a UI inside the options and tabs providers.
+ *
+ * @param ui - Element to render.
+ * @returns The Testing Library render result.
+ */
 const tabsRender = (ui: ReactElement) =>
 	render(ui, {
 		wrapper: ({ children }: { children: ReactNode }) => (

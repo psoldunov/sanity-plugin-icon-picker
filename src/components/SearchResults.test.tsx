@@ -19,7 +19,6 @@ describe('SearchResults', () => {
 			/>,
 		);
 
-		// Unable to queryByRole('progressbar), so using this ugly method instead:
 		const progressbar = container.querySelector('[data-sanity-icon="spinner"]');
 
 		expect(progressbar).toBeInTheDocument();

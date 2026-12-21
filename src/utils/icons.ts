@@ -65,6 +65,11 @@ export function getProviderIcons(
 	config: ProviderConfiguration,
 	options: IconPickerOptions = {},
 ): IconObjectArray {
+	/**
+	 * Calls the configuration and attaches the provider id to each icon.
+	 *
+	 * @returns The configuration's icons, each with `provider` set.
+	 */
 	const build = (): IconObjectArray =>
 		config
 			.icons(options)

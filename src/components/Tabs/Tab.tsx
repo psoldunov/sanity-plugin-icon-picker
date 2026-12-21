@@ -17,8 +17,6 @@ export const Tab = ({ provider }: TabProps) => {
 	const options = useOptions();
 	const { selectedTabId, setSelectedTabId } = useTabs();
 
-	const handleClick = (id: string) => setSelectedTabId(id);
-
 	const title = configurationTitleFromProvider(provider, options);
 
 	return (
@@ -26,7 +24,7 @@ export const Tab = ({ provider }: TabProps) => {
 			aria-controls={`${provider}-panel`}
 			id={`${provider}-tab`}
 			label={`${title}`}
-			onClick={() => handleClick(provider)}
+			onClick={() => setSelectedTabId(provider)}
 			selected={selectedTabId === provider}
 		/>
 	);

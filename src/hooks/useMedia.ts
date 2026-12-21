@@ -40,6 +40,11 @@ export default function useMedia(
 
 	useEffect(() => {
 		const mediaQueryLists = queries.map((q) => window.matchMedia(q));
+		/**
+		 * Re-evaluates the media queries after one of them changed.
+		 *
+		 * @returns Nothing.
+		 */
 		const handler = () =>
 			setValue(pickValue(mediaQueryLists, values, defaultValue));
 		for (const mql of mediaQueryLists) mql.addEventListener('change', handler);
