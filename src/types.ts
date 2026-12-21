@@ -15,7 +15,7 @@ export interface IconObject {
 	tags: string[];
 }
 
-export type ConfigurationIconObject = Omit<IconObject, 'provider'>;
+type ConfigurationIconObject = Omit<IconObject, 'provider'>;
 
 type ConfigurationIconObjectArray = Array<ConfigurationIconObject>;
 

@@ -14,7 +14,7 @@ import type { FormatFunction, ProviderConfiguration } from '../types';
  * @param key - Key of the icon in the `icons` map.
  * @returns The React component name, for example `ArrowLeftIcon`.
  */
-export const toReactName = (key: string): string =>
+const toReactName = (key: string): string =>
 	`${key
 		.split('-')
 		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))

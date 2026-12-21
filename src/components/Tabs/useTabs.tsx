@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { ReactElement } from 'react';
 import { createContext, useContext, useState } from 'react';
-import { ALL_CONFIGURATIONS_PROVIDER } from '../../constants/config';
+import { ALL_CONFIGURATIONS_PROVIDER } from '../../constants';
 
 interface ITabsContext {
 	selectedTabId: string;

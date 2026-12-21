@@ -1,17 +1,4 @@
 /**
- * Replaces `ResizeObserver` with a no-op mock.
- *
- * @returns Nothing.
- */
-export const setupGlobalResizeObserver = (): void => {
-	global.ResizeObserver = vi.fn().mockImplementation(() => ({
-		disconnect: vi.fn(),
-		observe: vi.fn(),
-		unobserve: vi.fn(),
-	}));
-};
-
-/**
  * Replaces `matchMedia` with a mock whose queries never match.
  *
  * @returns Nothing.

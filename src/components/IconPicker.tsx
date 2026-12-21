@@ -3,12 +3,15 @@ import { useMemo, useState } from 'react';
 import { IconContext } from 'react-icons';
 import type { ObjectInputProps } from 'sanity';
 import { set, setIfMissing, unset } from 'sanity';
-import { ICON_HEIGHT, ICON_WIDTH } from '../constants';
-import { ALL_CONFIGURATIONS_PROVIDER } from '../constants/config';
+import {
+	ALL_CONFIGURATIONS_PROVIDER,
+	ICON_HEIGHT,
+	ICON_WIDTH,
+} from '../constants';
 import { OptionsProvider } from '../hooks/useOptions';
 import { useQuery } from '../hooks/useQuery';
 import type { IconObject, IconPickerOptions } from '../types';
-import { getProviders } from '../utils/helpers';
+import { getSupportedProviders } from '../utils/helpers';
 import type { MenuClickCallback } from './Menu';
 import Menu, { Action } from './Menu';
 import Popup from './Popup';
@@ -131,7 +134,7 @@ const IconPicker = ({
 		if (action === Action.delete) unsetIcon();
 	};
 
-	const providers = getProviders(options);
+	const providers = getSupportedProviders(options);
 	const tabProviders = [ALL_CONFIGURATIONS_PROVIDER, ...providers];
 	const hideTabs = providers.length === 1;
 	const searchResultsProps = {

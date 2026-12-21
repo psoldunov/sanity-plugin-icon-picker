@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import type { RowComponentProps } from 'react-window';
 import { List } from 'react-window';
 import { styled } from 'styled-components';
-import { ALL_CONFIGURATIONS_PROVIDER } from '../constants/config';
+import { ALL_CONFIGURATIONS_PROVIDER } from '../constants';
 import useMedia from '../hooks/useMedia';
 import type { IconObject, IconObjectArray } from '../types';
 import { listToMatrix } from '../utils/helpers';

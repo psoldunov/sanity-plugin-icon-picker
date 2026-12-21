@@ -2,7 +2,7 @@ import CONFIGURATIONS from '../configurations';
 import {
 	ALL_CONFIGURATIONS_PROVIDER,
 	ALL_CONFIGURATIONS_TITLE,
-} from '../constants/config';
+} from '../constants';
 import type {
 	IconObjectArray,
 	IconPickerOptions,
@@ -10,22 +10,14 @@ import type {
 } from '../types';
 
 /**
- * Lists the providers the picker offers.
- *
- * @param options - Picker options.
- * @returns A new array of provider ids, see `getSupportedProviders`.
- */
-export function getProviders(options: IconPickerOptions = {}): string[] {
-	return [...getSupportedProviders(options)];
-}
-
-/**
  * Resolves which providers are active for the given options.
  *
  * @param options - Picker options; `providers` limits the built-ins and `configurations` adds custom ones.
  * @returns The listed built-in providers plus the custom ones, or every built-in provider when neither is set.
  */
-export function getSupportedProviders(options: IconPickerOptions): string[] {
+export function getSupportedProviders(
+	options: IconPickerOptions = {},
+): string[] {
 	const builtIn = CONFIGURATIONS.map((config) => config.provider);
 	const providers = [
 		...(options.providers || []).filter((provider) =>
