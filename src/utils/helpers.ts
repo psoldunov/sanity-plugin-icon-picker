@@ -9,32 +9,41 @@ import type {
 	ProviderConfiguration,
 } from '../types';
 
+/**
+ * Lists the providers the picker offers.
+ *
+ * @param options - Picker options.
+ * @returns A new array of provider ids, see `getSupportedProviders`.
+ */
 export function getProviders(options: IconPickerOptions = {}): string[] {
 	return [...getSupportedProviders(options)];
 }
 
+/**
+ * Resolves which providers are active for the given options.
+ *
+ * @param options - Picker options; `providers` limits the built-ins and `configurations` adds custom ones.
+ * @returns The listed built-in providers plus the custom ones, or every built-in provider when neither is set.
+ */
 export function getSupportedProviders(options: IconPickerOptions): string[] {
-	const supportedProviders = CONFIGURATIONS.map((config) => config.provider);
-	const customProviders = (options.configurations || []).map(
-		(config) => config.provider,
-	);
-	let providers: string[] = [];
+	const builtIn = CONFIGURATIONS.map((config) => config.provider);
+	const providers = [
+		...(options.providers || []).filter((provider) =>
+			builtIn.includes(provider),
+		),
+		...(options.configurations || []).map((config) => config.provider),
+	];
 
-	if (options.providers) {
-		providers = [...options.providers].filter((p) =>
-			supportedProviders.includes(p),
-		);
-	}
-
-	if (options.configurations) {
-		providers = [...providers, ...customProviders];
-	}
-
-	if (!providers.length) return supportedProviders;
-
-	return providers;
+	return providers.length ? providers : builtIn;
 }
 
+/**
+ * Finds the configuration of a provider, built-in ones first.
+ *
+ * @param provider - Provider id.
+ * @param options - Picker options; `configurations` adds custom providers.
+ * @returns The configuration, or undefined at runtime for an unknown provider.
+ */
 export function configurationFromProvider(
 	provider: string,
 	options: IconPickerOptions,
@@ -45,6 +54,13 @@ export function configurationFromProvider(
 	) as ProviderConfiguration;
 }
 
+/**
+ * Looks up the display title of a provider.
+ *
+ * @param provider - Provider id, or the id of the "all icons" pseudo provider.
+ * @param options - Picker options; `configurations` adds custom providers.
+ * @returns The provider's title.
+ */
 export const configurationTitleFromProvider = (
 	provider: string,
 	options: IconPickerOptions,
@@ -53,19 +69,20 @@ export const configurationTitleFromProvider = (
 	return configurationFromProvider(provider, options).title;
 };
 
+/**
+ * Splits a list into rows.
+ *
+ * @param list - Icons to split.
+ * @param elementsPerSubArray - Row length, at least 1.
+ * @returns Rows of up to `elementsPerSubArray` icons; the last row may be shorter.
+ */
 export function listToMatrix(
 	list: IconObjectArray,
 	elementsPerSubArray: number,
 ): Array<IconObjectArray> {
-	const matrix: Array<IconObjectArray> = [];
-
-	for (let i = 0, k = -1; i < list.length; i++) {
-		if (i % elementsPerSubArray === 0) {
-			k++;
-			matrix[k] = [];
-		}
-		matrix[k].push(list[i]);
-	}
-
-	return matrix;
+	return Array.from(
+		{ length: Math.ceil(list.length / elementsPerSubArray) },
+		(_, row) =>
+			list.slice(row * elementsPerSubArray, (row + 1) * elementsPerSubArray),
+	);
 }
