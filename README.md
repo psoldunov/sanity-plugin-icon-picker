@@ -171,6 +171,8 @@ import { preview } from '@psoldunov/sanity-plugin-icon-picker';
 
 We can then render the icon by passing the selected name and provider to this method which will return an icon component. The name is matched against the icon names first and against their tags second. If you set `outputFormat`, pass the same `options` as the schema field, as shown in the next section.
 
+For `sa` icons, `preview()` returns a lazily loaded `@sanity/icons` component. Rendered outside a Suspense boundary, or with `renderToString` or `renderToStaticMarkup`, it produces an empty svg. Await `iconImports[name]()` from `@sanity/icons` first.
+
 ```js
 {
 ...
