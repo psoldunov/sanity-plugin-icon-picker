@@ -43,4 +43,11 @@ describe('sa configuration', () => {
 			expect(container.querySelector('svg path')).not.toBeNull(),
 		);
 	});
+
+	it('loadSvg resolves to the loaded glyph markup', async () => {
+		const icon = catalog().find((entry) => entry.tags[1] === 'add');
+		const markup = await icon?.loadSvg?.();
+		expect(markup).toMatch(/^<svg[^>]*data-sanity-icon="add"/);
+		expect(markup).toContain('<path');
+	});
 });

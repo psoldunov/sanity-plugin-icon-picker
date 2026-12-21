@@ -1,5 +1,6 @@
 import { Card, Text } from '@sanity/ui';
-import { useMemo, useState } from 'react';
+import { useToast } from '@sanity/ui/toast';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconContext } from 'react-icons';
 import type { ObjectInputProps } from 'sanity';
 import { set, setIfMissing, unset } from 'sanity';
@@ -11,7 +12,6 @@ import {
 import { OptionsProvider } from '../hooks/useOptions';
 import { useQuery } from '../hooks/useQuery';
 import type { IconObject, IconPickerOptions } from '../types';
-import { readLoadedSvg } from '../utils/glyph';
 import { findStoredIcon, getSupportedProviders } from '../utils/helpers';
 import type { MenuClickCallback } from './Menu';
 import Menu, { Action } from './Menu';
@@ -43,6 +43,17 @@ const IconPicker = ({
 }: ObjectInputProps) => {
 	const options: IconPickerOptions = schemaType.options ?? NO_OPTIONS;
 	const [isPopupOpen, setIsPopupOpen] = useState(false);
+	const toast = useToast();
+	const pick = useRef(0);
+	const mounted = useRef(true);
+	const readOnlyRef = useRef(readOnly);
+	readOnlyRef.current = readOnly;
+	useEffect(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
+		};
+	}, []);
 	const { query, loading, icons, results, setQuery } = useQuery(options);
 
 	const selected = useMemo<IconObject | null>(() => {
@@ -64,6 +75,7 @@ const IconPicker = ({
 	 */
 	const unsetIcon = () => {
 		if (readOnly) return;
+		pick.current += 1;
 		onChange(unset());
 	};
 
@@ -72,7 +84,7 @@ const IconPicker = ({
 	 *
 	 * @param icon - Icon the editor picked.
 	 * @param ele - Button that holds the rendered icon, used to read its svg.
-	 * @returns Nothing; with `storeSvg` and a lazy icon the write happens once the glyph has loaded.
+	 * @returns Nothing; with `storeSvg` and a lazy icon the write happens once the markup has loaded.
 	 */
 	const setIcon: SearchResultsOnSelectCallback = (
 		icon: IconObject,
@@ -85,14 +97,19 @@ const IconPicker = ({
 			icon.name === selected.name
 		)
 			return unsetIcon();
+		pick.current += 1;
+		const current = pick.current;
 
 		/**
-		 * Writes the picked icon to the field.
+		 * Writes the picked icon to the field unless a newer pick, a read-only
+		 * field or an unmounted input made it stale.
 		 *
 		 * @param svg - Markup to store; the stored svg is cleared when missing.
 		 * @returns Nothing.
 		 */
-		const commit = (svg?: string) =>
+		const commit = (svg?: string) => {
+			if (current !== pick.current || readOnlyRef.current || !mounted.current)
+				return;
 			onChange([
 				setIfMissing({
 					_type: schemaType.name,
@@ -101,10 +118,19 @@ const IconPicker = ({
 				set(icon.provider, ['provider']),
 				svg ? set(svg, ['svg']) : unset(['svg']),
 			]);
+		};
 
 		if (!options.storeSvg) return commit();
-		if (!icon.load) return commit(ele.querySelector('svg')?.outerHTML);
-		void readLoadedSvg(icon.load, ele).then(commit);
+		if (!icon.loadSvg) return commit(ele.querySelector('svg')?.outerHTML);
+		icon.loadSvg().then(commit, () => {
+			if (current !== pick.current) return;
+			toast.push({
+				status: 'warning',
+				title: 'Saved without inline SVG',
+				description: `The icon ${icon.name} was saved, but its SVG could not be loaded.`,
+			});
+			commit();
+		});
 	};
 
 	/**

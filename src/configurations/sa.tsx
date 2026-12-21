@@ -1,6 +1,7 @@
 import { Icon, type IconSymbol, iconImports, icons } from '@sanity/icons';
 import { ICON_HEIGHT, ICON_WIDTH } from '../constants';
 import type { FormatFunction, ProviderConfiguration } from '../types';
+import { renderToMarkup } from '../utils/markup';
 
 /**
  * Derives the React export name of a Sanity icon from its kebab-case key.
@@ -46,7 +47,12 @@ const configuration: ProviderConfiguration = {
 					<Icon symbol={key} width={ICON_WIDTH} height={ICON_HEIGHT} />
 				),
 				tags: [reactName, key],
-				load: () => iconImports[key](),
+				loadSvg: async () => {
+					const { default: Glyph } = await iconImports[key]();
+					return renderToMarkup(
+						<Glyph width={ICON_WIDTH} height={ICON_HEIGHT} />,
+					);
+				},
 			};
 		}),
 };

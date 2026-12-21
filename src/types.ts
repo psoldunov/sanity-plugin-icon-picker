@@ -13,7 +13,8 @@ export interface IconObject {
 	name: string;
 	component: () => ReactElement;
 	tags: string[];
-	load?: () => Promise<unknown>;
+	/** Resolves to the icon's svg markup; set by providers whose glyph loads lazily. */
+	loadSvg?: () => Promise<string>;
 }
 
 type ConfigurationIconObject = Omit<IconObject, 'provider'>;

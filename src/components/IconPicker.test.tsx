@@ -1,5 +1,4 @@
 import userEvent from '@testing-library/user-event';
-import { lazy, Suspense } from 'react';
 import type { ObjectInputProps } from 'sanity';
 import { set, setIfMissing, unset } from 'sanity';
 import { setupGlobalMatchMedia } from '../../test/mocks/globals';
@@ -7,13 +6,24 @@ import { render, screen } from '../../test/utils';
 import type { IconObject } from '../types';
 import IconPicker from './IconPicker';
 
-const glyph = vi.hoisted(() => {
-	let resolve: (module: unknown) => void = () => undefined;
-	const loaded = new Promise<unknown>((done) => {
-		resolve = done;
-	});
-	return { loaded, resolve };
-});
+const glyph = vi.hoisted(() => ({ loadSvg: vi.fn<() => Promise<string>>() }));
+
+/**
+ * Makes the lazy icon's loader return a promise the test settles by hand.
+ *
+ * @returns Functions that resolve or reject that loader.
+ */
+const deferLoader = () => {
+	let resolve: (markup: string) => void = () => undefined;
+	let reject: (error: Error) => void = () => undefined;
+	glyph.loadSvg.mockReturnValueOnce(
+		new Promise<string>((done, fail) => {
+			resolve = done;
+			reject = fail;
+		}),
+	);
+	return { resolve, reject };
+};
 
 vi.mock('../utils/icons', () => {
 	/**
@@ -29,27 +39,12 @@ vi.mock('../utils/icons', () => {
 		tags: [name],
 		component: () => <svg data-icon={`${provider}-${name}`} />,
 	});
-	const Glyph = lazy(async () => {
-		await glyph.loaded;
-		return {
-			default: () => (
-				// biome-ignore lint/a11y/noSvgWithoutTitle: test glyph, markup is asserted verbatim
-				<svg data-icon='cc-lazy'>
-					<path d='M0 0' />
-				</svg>
-			),
-		};
-	});
 	const lazyIcon: IconObject = {
 		provider: 'cc',
 		name: 'lazy',
 		tags: ['lazy'],
-		load: () => glyph.loaded,
-		component: () => (
-			<Suspense fallback={<svg data-icon='cc-lazy' />}>
-				<Glyph />
-			</Suspense>
-		),
+		loadSvg: () => glyph.loadSvg(),
+		component: () => <svg data-icon='cc-lazy' />,
 	};
 	const rocket: IconObject = { ...makeIcon('dd', 'rocket'), tags: ['alias'] };
 	const icons = [
@@ -211,23 +206,91 @@ describe('IconPicker', () => {
 		expect(onChange).toHaveBeenCalledWith(unset());
 	});
 
+	const LAZY_SVG = '<svg data-icon="cc-lazy"><path d="M0 0"></path></svg>';
+	const lazyValue = [
+		setIfMissing({ _type: 'iconPicker' }),
+		set('lazy', ['name']),
+		set('cc', ['provider']),
+	];
+
 	it('stores the loaded glyph when a lazy icon is clicked before it loads', async () => {
 		const user = userEvent.setup();
+		const loader = deferLoader();
 		const onChange = renderPicker({
 			schemaType: { name: 'iconPicker', options: { storeSvg: true } },
 		} as unknown as Partial<ObjectInputProps>);
 
 		await user.click(screen.getByText('Add icon'));
 		await user.click(await findIconButton('cc-lazy'));
-		glyph.resolve({});
+		loader.resolve(LAZY_SVG);
 
 		await vi.waitFor(() => expect(onChange).toHaveBeenCalled());
 		expect(onChange).toHaveBeenCalledWith([
-			setIfMissing({ _type: 'iconPicker' }),
-			set('lazy', ['name']),
-			set('cc', ['provider']),
-			set('<svg data-icon="cc-lazy"><path d="M0 0"></path></svg>', ['svg']),
+			...lazyValue,
+			set(LAZY_SVG, ['svg']),
 		]);
+	});
+
+	it('drops a pending lazy pick when another icon is picked meanwhile', async () => {
+		const user = userEvent.setup();
+		const loader = deferLoader();
+		const onChange = renderPicker({
+			schemaType: { name: 'iconPicker', options: { storeSvg: true } },
+		} as unknown as Partial<ObjectInputProps>);
+
+		await user.click(screen.getByText('Add icon'));
+		await user.click(await findIconButton('cc-lazy'));
+		await user.click(await findIconButton('aa-home'));
+		loader.resolve(LAZY_SVG);
+		await new Promise((done) => setTimeout(done, 50));
+
+		expect(onChange).toHaveBeenCalledTimes(1);
+		expect(onChange).toHaveBeenLastCalledWith([
+			setIfMissing({ _type: 'iconPicker' }),
+			set('home', ['name']),
+			set('aa', ['provider']),
+			set('<svg data-icon="aa-home"></svg>', ['svg']),
+		]);
+	});
+
+	it('still stores the glyph when the popup closes while a lazy icon loads', async () => {
+		const user = userEvent.setup();
+		const loader = deferLoader();
+		const onChange = renderPicker({
+			schemaType: { name: 'iconPicker', options: { storeSvg: true } },
+		} as unknown as Partial<ObjectInputProps>);
+
+		await user.click(screen.getByText('Add icon'));
+		await user.click(await findIconButton('cc-lazy'));
+		await user.keyboard('{Escape}');
+		await vi.waitFor(() =>
+			expect(document.querySelector('dialog, [role="dialog"]')).toBeNull(),
+		);
+		loader.resolve(LAZY_SVG);
+
+		await vi.waitFor(() => expect(onChange).toHaveBeenCalled());
+		expect(onChange).toHaveBeenCalledWith([
+			...lazyValue,
+			set(LAZY_SVG, ['svg']),
+		]);
+	});
+
+	it('stores the icon without svg and warns when the loader rejects', async () => {
+		const user = userEvent.setup();
+		const loader = deferLoader();
+		const onChange = renderPicker({
+			schemaType: { name: 'iconPicker', options: { storeSvg: true } },
+		} as unknown as Partial<ObjectInputProps>);
+
+		await user.click(screen.getByText('Add icon'));
+		await user.click(await findIconButton('cc-lazy'));
+		loader.reject(new Error('chunk failed'));
+
+		await vi.waitFor(() => expect(onChange).toHaveBeenCalled());
+		expect(onChange).toHaveBeenCalledWith([...lazyValue, unset(['svg'])]);
+		expect(
+			await screen.findByText('Saved without inline SVG'),
+		).toBeInTheDocument();
 	});
 
 	it('selects the icon named like the stored value before one that only has it as a tag', async () => {

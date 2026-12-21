@@ -1,5 +1,6 @@
 import { ThemeProvider } from '@sanity/ui';
 import { buildTheme } from '@sanity/ui/theme';
+import { ToastProvider } from '@sanity/ui/toast';
 import type { RenderOptions, RenderResult } from '@testing-library/react';
 import { render } from '@testing-library/react';
 import type React from 'react';
@@ -15,7 +16,7 @@ interface AllProvidersProps {
 const theme = buildTheme();
 
 /**
- * Wraps test UI in the Sanity theme and an optional inner wrapper.
+ * Wraps test UI in the Sanity theme, a toast provider and an optional inner wrapper.
  *
  * @param props - Component props.
  * @param props.children - UI under test.
@@ -28,10 +29,16 @@ const AllProviders = ({ children, innerWrapper }: AllProvidersProps) => {
 	if (InnerWrapper)
 		return (
 			<ThemeProvider theme={theme}>
-				<InnerWrapper>{children}</InnerWrapper>
+				<ToastProvider>
+					<InnerWrapper>{children}</InnerWrapper>
+				</ToastProvider>
 			</ThemeProvider>
 		);
-	return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+	return (
+		<ThemeProvider theme={theme}>
+			<ToastProvider>{children}</ToastProvider>
+		</ThemeProvider>
+	);
 };
 
 /**
