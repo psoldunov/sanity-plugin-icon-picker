@@ -1,0 +1,7 @@
+{
+	"$schema": "https://unpkg.com/fallow/schema/fallow.schema.json"
+	// No `entry`: fallow reads package.json `exports` (source ./src/index.ts) and `types`;
+	// the sanity, pkg-utils and vitest plugins add package.config.ts and the test files.
+	// Check with `fallow list --entry-points`. Exports of src/index.ts are the published
+	// API, and fallow skips entry exports by default, so leave `includeEntryExports` off.
+}

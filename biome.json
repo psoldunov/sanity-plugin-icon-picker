@@ -6,7 +6,17 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!!**/dist", "!!**/coverage", "!**/tsconfig.tsbuildinfo"]
+		"includes": [
+			"**",
+			"!!**/dist",
+			"!!**/coverage",
+			"!**/tsconfig.tsbuildinfo",
+			"!.agents",
+			"!.claude",
+			"!.codex",
+			"!.mcp.json",
+			"!AGENTS.md"
+		]
 	},
 	"formatter": {
 		"enabled": true,
