@@ -14,6 +14,14 @@ interface AllProvidersProps {
 
 const theme = buildTheme();
 
+/**
+ * Wraps test UI in the Sanity theme and an optional inner wrapper.
+ *
+ * @param props - Component props.
+ * @param props.children - UI under test.
+ * @param props.innerWrapper - Extra wrapper rendered inside the theme.
+ * @returns The wrapped UI.
+ */
 const AllProviders = ({ children, innerWrapper }: AllProvidersProps) => {
 	const InnerWrapper = innerWrapper;
 
@@ -26,6 +34,13 @@ const AllProviders = ({ children, innerWrapper }: AllProvidersProps) => {
 	return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
 };
 
+/**
+ * Renders UI inside the Sanity theme.
+ *
+ * @param ui - Element to render.
+ * @param options - Testing Library render options; `wrapper` goes inside the theme.
+ * @returns The Testing Library render result.
+ */
 const customRender = (
 	ui: ReactElement,
 	options: RenderOptions = {},
@@ -37,7 +52,5 @@ const customRender = (
 	});
 };
 
-// eslint-disable-next-line import/export
 export * from '@testing-library/react';
-// eslint-disable-next-line import/export
 export { customRender as render };

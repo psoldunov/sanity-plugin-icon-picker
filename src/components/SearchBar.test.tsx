@@ -1,20 +1,50 @@
 import userEvent from '@testing-library/user-event';
+import type { ChangeEvent } from 'react';
 import { useState } from 'react';
 import { render } from '../../test/utils';
 import SearchBar from './SearchBar';
 
-function renderControlledComponent(FormComponent: any, props: any) {
-	let mockOnChange;
-	function TestEnvironment() {
-		const [value, setValue] = useState(props.value);
+/**
+ * Search bar controlled by local state, reporting each change to a spy.
+ *
+ * @param props - Component props.
+ * @param props.initialValue - Starting value of the input.
+ * @param props.onSpy - Called with every change event.
+ * @returns The controlled search bar.
+ */
+function ControlledSearchBar({
+	initialValue,
+	onSpy,
+}: {
+	initialValue: string;
+	onSpy: (e: ChangeEvent<HTMLInputElement>) => void;
+}) {
+	const [value, setValue] = useState(initialValue);
 
-		mockOnChange = vi.fn((e) => setValue(e.target.value));
+	return (
+		<SearchBar
+			value={value}
+			onChange={(e) => {
+				onSpy(e);
+				setValue(e.target.value);
+			}}
+		/>
+	);
+}
 
-		return <FormComponent value={value} onChange={mockOnChange} />;
-	}
+/**
+ * Renders the search bar as a controlled input that keeps its own value.
+ *
+ * @param initialValue - Starting value of the input.
+ * @returns The render result plus the `onChange` spy the input calls.
+ */
+function renderControlledComponent(initialValue: string) {
+	const mockOnChange = vi.fn();
 
 	return {
-		...render(<TestEnvironment />),
+		...render(
+			<ControlledSearchBar initialValue={initialValue} onSpy={mockOnChange} />,
+		),
 		mockOnChange,
 	};
 }
@@ -40,12 +70,8 @@ describe('SearchBar', () => {
 	it('calls onChange successfully', async () => {
 		const value = 'user123';
 		const user = userEvent.setup();
-		const { mockOnChange, getByPlaceholderText } = renderControlledComponent(
-			SearchBar,
-			{
-				value: INITIAL_VALUE,
-			},
-		);
+		const { mockOnChange, getByPlaceholderText } =
+			renderControlledComponent(INITIAL_VALUE);
 
 		const input = getByPlaceholderText('Search Icons');
 
