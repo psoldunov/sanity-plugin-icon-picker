@@ -1,8 +1,8 @@
 # sanity-plugin-icon-picker
 
-> This is a **Sanity Studio v4** plugin.
+> This is a **Sanity Studio** plugin. It needs Sanity 6.9.2 or later, React 19.2 or later and Node 22.12 or later.
 
-> ⚠️ **Note:** This is a fork of [sanity-plugin-icon-picker](https://github.com/christopherafbjur/sanity-plugin-icon-picker) that has been upgraded to support Sanity Studio v4 and uses Bun. The original package supports Sanity Studio v3.
+> ⚠️ **Note:** This is a fork of [sanity-plugin-icon-picker](https://github.com/christopherafbjur/sanity-plugin-icon-picker) that has been upgraded for current Sanity Studio versions and uses Bun. The original package supports Sanity Studio v3.
 
 Icon picker for Sanity which let you select icons from a set of icon providers.
 
@@ -78,7 +78,7 @@ Format the output data in accordance with your front-end project. If you're usin
 
 ### Filter
 
-Filter out a subset of icons to be used by specifying a filter. A filter can be either an exact match of a string (case insensitive) or a regular expression. Supports both the react naming convention of an icon name as well as default naming conventions for each icon provider. This means that defining for instance the Font Awesome icon `arrow-circle-up` is equal to defining the react version `FaArrowCircleUp`.
+Filter out a subset of icons to be used by specifying a filter. A filter can be either an exact match of a string (case insensitive) or a regular expression. Supports both the react naming convention of an icon name as well as default naming conventions for each icon provider. This means that defining for instance the Font Awesome icon `fa-arrow-circle-up` is equal to defining the react version `FaArrowCircleUp`. Font Awesome names keep their `fa-` prefix. Only `500px` and `draft2digital` drop it.
 
 ```js
 {
@@ -93,7 +93,7 @@ Filter out a subset of icons to be used by specifying a filter. A filter can be 
 
 ### Store SVG
 
-If you don't want to dynamically generate the icons in your front-end as described in [this example](#example-1-dynamically-generating-icon), you can opt in to storing the selected SVG icon as a string in your data ([usage example here](#example-2-stored-svg)).
+If you don't want to dynamically generate the icons in your front-end as described in [this example](#example-1-dynamically-generating-icon), you can opt in to storing the selected SVG icon as a string in your data ([usage example here](#example-2-stored-svg)). Anyone who can write to your dataset can change that string, so don't insert it into the page as raw HTML.
 
 ```js
 {
@@ -169,7 +169,7 @@ In order to render the icon component as preview media, we can import a helper m
 import { preview } from '@psoldunov/sanity-plugin-icon-picker';
 ```
 
-We can then render the icon by passing the selected name and provider to this method which will return an icon component.
+We can then render the icon by passing the selected name and provider to this method which will return an icon component. The name is matched against the icon names first and against their tags second. If you set `outputFormat`, pass the same `options` as the schema field, as shown in the next section.
 
 ```js
 {
@@ -252,8 +252,11 @@ import { migrateIconName } from '@psoldunov/sanity-plugin-icon-picker';
 
 We can use this function to migrate the name to a new `outputFormat`. This can be useful if you added icons in your studio and later decide that you want to use another `outputFormat`. Pass the third parameter `react` if you want to convert the name to `options.outputFormat: 'react'` naming convention. If you want to convert from `react` to default simply leave out the third parameter. Here's an [example of a migration script](https://gist.github.com/christopherafbjur/39e33e914de292fe8b5ae5cbc2ab82aa) where this function might come in handy.
 
+For icons from your own [configurations](#configurations), pass the picker options as the fourth parameter so the function can find them. It throws if the name is empty or no icon of that provider has the name.
+
 ```js
-migrateIconName('alert-circle', 'fi', 'react');
+migrateIconName('alert-circle', 'fi', 'react'); // 'FiAlertCircle'
+migrateIconName('rocket', 'ci', 'react', { configurations }); // custom provider
 ```
 
 ## FAQ
@@ -303,7 +306,7 @@ export default function App() {
 
 #### Example 2: Stored SVG
 
-If you've opted in to [store SVGs](#store-svg) in your data (`options.storeSvg`), you could present them in various ways:
+If you've opted in to [store SVGs](#store-svg) in your data (`options.storeSvg`), render the string through an `<img>` tag. A browser doesn't run scripts in an SVG loaded that way, so a tampered value can't execute code on your site:
 
 ```js
 // Sanity data mock
@@ -326,23 +329,15 @@ export default function App() {
 }
 ```
 
+An `<img>` can't inherit `currentColor` from the page. If you need the markup inline, sanitize it first, for example with [DOMPurify](https://github.com/cure53/DOMPurify):
+
 ```js
-import SVG from 'react-inlinesvg';
+import DOMPurify from 'dompurify';
 
-// Sanity data mock
-const data = {
-  _type: 'iconPicker',
-  name: 'alert-circle',
-  provider: 'fi',
-  svg: '<svg fill="none" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg>',
-};
+export default function App({ data }) {
+  const svg = DOMPurify.sanitize(data.svg, { USE_PROFILES: { svg: true } });
 
-export default function App() {
-  return (
-    <div className="App">
-      <SVG src={data.svg} />
-    </div>
-  );
+  return <span className="App" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 ```
 
