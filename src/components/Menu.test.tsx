@@ -32,7 +32,7 @@ describe('Menu', () => {
 			<Menu onClick={mockOnClick} selected={null} />,
 		);
 		await user.click(getByText('Add icon'));
-		expect(mockOnClick).toHaveBeenCalledWith(Action.add);
+		expect(mockOnClick).toHaveBeenCalledWith(Action.open);
 	});
 
 	it('calls onClick with correct action when edit menu item is clicked', async () => {
@@ -43,7 +43,7 @@ describe('Menu', () => {
 		);
 		await user.click(getByRole('button'));
 		await user.click(getByText('Edit'));
-		expect(mockOnClick).toHaveBeenCalledWith(Action.edit);
+		expect(mockOnClick).toHaveBeenCalledWith(Action.open);
 	});
 
 	it('calls onClick with correct action when delete menu item is clicked', async () => {

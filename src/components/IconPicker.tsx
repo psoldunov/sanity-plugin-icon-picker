@@ -1,5 +1,5 @@
-import { Card } from '@sanity/ui';
-import { useState } from 'react';
+import { Card, Text } from '@sanity/ui';
+import { useMemo, useState } from 'react';
 import { IconContext } from 'react-icons';
 import type { ObjectInputProps } from 'sanity';
 import { set, setIfMissing, unset } from 'sanity';
@@ -7,7 +7,6 @@ import { ICON_HEIGHT, ICON_WIDTH } from '../constants';
 import { ALL_CONFIGURATIONS_PROVIDER } from '../constants/config';
 import { OptionsProvider } from '../hooks/useOptions';
 import { useQuery } from '../hooks/useQuery';
-import { useSelectedIcon } from '../hooks/useSelectedIcon';
 import type { IconObject, IconPickerOptions } from '../types';
 import { getProviders } from '../utils/helpers';
 import type { MenuClickCallback } from './Menu';
@@ -19,29 +18,77 @@ import type { SearchResultsOnSelectCallback } from './SearchResults';
 import SearchResults from './SearchResults';
 import { TabList, TabPanel, Tabs } from './Tabs';
 
+/** Options used when the schema type declares none; one shared reference keeps memoization stable. */
+const NO_OPTIONS: IconPickerOptions = {};
+
+/**
+ * Sanity input for the `iconPicker` object type.
+ *
+ * @param props - Sanity object input props.
+ * @param props.schemaType - Schema type; its `options` configure the picker.
+ * @param props.value - Stored `{provider, name, svg?}` value, if any.
+ * @param props.readOnly - Blocks all writes when true.
+ * @param props.onChange - Receives the patches that change the field.
+ * @returns The picker trigger and its icon search popup.
+ */
 const IconPicker = ({
 	schemaType,
 	value = {},
 	readOnly,
 	onChange,
 }: ObjectInputProps) => {
-	const options: IconPickerOptions = schemaType.options;
+	const options: IconPickerOptions = schemaType.options ?? NO_OPTIONS;
 	const [isPopupOpen, setIsPopupOpen] = useState(false);
-	const { query, loading, results, setQuery } = useQuery(options);
-	const { selected, setSelected } = useSelectedIcon(value.name, results);
+	const { query, loading, icons, results, setQuery } = useQuery(options);
 
+	const selected = useMemo<IconObject | null>(() => {
+		if (!value.name) return null;
+		const found = icons.find(
+			(icon) =>
+				icon.provider === value.provider &&
+				(icon.name === value.name || icon.tags.includes(value.name)),
+		);
+		if (found) return found;
+		return {
+			provider: value.provider,
+			name: value.name,
+			tags: [],
+			component: () => <Text size={1}>{value.name}</Text>,
+		};
+	}, [icons, value.provider, value.name]);
+
+	/**
+	 * Clears the stored icon.
+	 *
+	 * @returns Nothing; does nothing while the field is read-only.
+	 */
 	const unsetIcon = () => {
+		if (readOnly) return;
 		onChange(unset());
-		setSelected(null);
 	};
 
+	/**
+	 * Stores the clicked icon, or clears the field when it is already stored.
+	 *
+	 * @param icon - Icon the editor picked.
+	 * @param ele - Button that holds the rendered icon, used to read its svg.
+	 * @returns Nothing; does nothing while the field is read-only.
+	 */
 	const setIcon: SearchResultsOnSelectCallback = (
 		icon: IconObject,
 		ele: HTMLButtonElement,
 	) => {
-		if (selected && icon.name === selected.name) return unsetIcon();
+		if (readOnly) return;
+		if (
+			selected &&
+			icon.provider === selected.provider &&
+			icon.name === selected.name
+		)
+			return unsetIcon();
 
-		const getSvgString = () => ele.getElementsByTagName('svg')[0].outerHTML;
+		const svg = options.storeSvg
+			? ele.querySelector('svg')?.outerHTML
+			: undefined;
 
 		onChange([
 			setIfMissing({
@@ -49,31 +96,39 @@ const IconPicker = ({
 			}),
 			set(icon.name, ['name']),
 			set(icon.provider, ['provider']),
-			schemaType.options.storeSvg
-				? set(getSvgString(), ['svg'])
-				: unset(['svg']),
+			svg ? set(svg, ['svg']) : unset(['svg']),
 		]);
-
-		return setSelected(icon);
 	};
 
-	const openPopup = () => {
-		setIsPopupOpen(true);
-	};
+	/**
+	 * Closes the popup and resets the search.
+	 *
+	 * @returns Nothing.
+	 */
 	const closePopup = () => {
 		setIsPopupOpen(false);
 		setQuery('');
 	};
 
+	/**
+	 * Updates the search query from the search box.
+	 *
+	 * @param e - Change event of the search input.
+	 * @returns Nothing.
+	 */
 	const onQueryChange: SearchBarOnChange = (e) => {
-		const searchQuery = e.target.value;
-		setQuery(searchQuery);
+		setQuery(e.target.value);
 	};
+
+	/**
+	 * Runs the action chosen in the trigger menu.
+	 *
+	 * @param action - Action the editor chose.
+	 * @returns Nothing.
+	 */
 	const handleMenuClick: MenuClickCallback = (action) => {
-		if (action === Action.add) return setIsPopupOpen(true);
-		if (action === Action.edit) return openPopup();
-		if (action === Action.delete) return unsetIcon();
-		return new Error('Unsupported action');
+		if (action === Action.open) setIsPopupOpen(true);
+		if (action === Action.delete) unsetIcon();
 	};
 
 	const providers = getProviders(options);
@@ -106,16 +161,11 @@ const IconPicker = ({
 						) : (
 							<Tabs>
 								<TabList providers={tabProviders} />
-								<>
-									{tabProviders.map((provider) => (
-										<TabPanel key={provider} provider={provider}>
-											<SearchResults
-												{...searchResultsProps}
-												filter={provider}
-											/>
-										</TabPanel>
-									))}
-								</>
+								{tabProviders.map((provider) => (
+									<TabPanel key={provider} provider={provider}>
+										<SearchResults {...searchResultsProps} filter={provider} />
+									</TabPanel>
+								))}
 							</Tabs>
 						)}
 					</Popup>

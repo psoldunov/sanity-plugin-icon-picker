@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 export interface IconPickerOptions {
 	providers?: string[];
 	outputFormat?: string;
+	storeSvg?: boolean;
 	filter?: (string | RegExp)[];
 	configurations?: ProviderConfiguration[];
 }
