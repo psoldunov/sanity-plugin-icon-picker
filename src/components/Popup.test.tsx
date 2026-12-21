@@ -3,7 +3,7 @@ import { render } from '../../test/utils';
 import Popup from './Popup';
 
 describe('Popup', () => {
-	const mockOnClose = jest.fn();
+	const mockOnClose = vi.fn();
 
 	it('renders correctly when isOpen is true', () => {
 		const { getByText } = render(

@@ -4,7 +4,7 @@ import { render } from '../../test/utils';
 import Menu, { Action } from './Menu';
 
 describe('Menu', () => {
-	const mockOnClick = jest.fn();
+	const mockOnClick = vi.fn();
 
 	it('renders add icon button when selected is null', () => {
 		const { getByText } = render(

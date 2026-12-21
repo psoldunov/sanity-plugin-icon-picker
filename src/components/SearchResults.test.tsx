@@ -4,7 +4,7 @@ import { render } from '../../test/utils';
 import SearchResults from './SearchResults';
 
 describe('SearchResults', () => {
-	const mockOnSelect = jest.fn();
+	const mockOnSelect = vi.fn();
 	const results = [...createMockIconArray(2)];
 	const selected = createMockIcon();
 
