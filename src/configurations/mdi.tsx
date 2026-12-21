@@ -1,26 +1,33 @@
 import decamelize from 'decamelize';
 import * as Mdi from 'react-icons/md';
-import type { FormatFunction, ProviderConfiguration } from '../types';
-import { createTags } from '../utils/tags';
+import type { FormatFunction } from '../types';
+import { createReactIconsConfiguration } from './reactIcons';
 
-type MdiKey = keyof typeof Mdi;
-
+/**
+ * Formats a Material Design icon name for storage.
+ *
+ * @remarks
+ * Format reference: https://fonts.google.com/icons?selected=Material+Icons.
+ * Drops the `Md` prefix and separates letters followed by numbers, which
+ * decamelize leaves joined. `3D` is a special case that stays `3d` instead of
+ * becoming `3_d`.
+ *
+ * @param name - The React component name, for example `MdLooks3`.
+ * @param options - Picker options; `outputFormat: 'react'` keeps the component name.
+ * @returns The component name in react format, otherwise the snake_case name (`looks_3`).
+ */
 const convertFormat: FormatFunction = (name, options = {}) => {
-	//FORMAT REFERENCE https://fonts.google.com/icons?selected=Material+Icons
 	if (options.outputFormat === 'react') return name;
 
 	const separator = '_';
 
-	//Remove react icon prefixes/identifiers Md
 	const reactPrefix = name.replace(/^(Md)(.*$)/, '$2');
 
-	//Separate letters followed by numbers (decamelize defaults to omitting separation of letter followed by number)
 	const separateLettersPrefix = reactPrefix.replace(
 		/([a-z])([0-9])/i,
 		`$1${separator}$2`,
 	);
 
-	//3D is a special case which should not be decamelized as 3_d (default)
 	const prefix = separateLettersPrefix.replace(/3D/, (match) =>
 		match.toLowerCase(),
 	);
@@ -28,19 +35,9 @@ const convertFormat: FormatFunction = (name, options = {}) => {
 	return decamelize(prefix, { separator });
 };
 
-const configuration: ProviderConfiguration = {
+export default createReactIconsConfiguration({
+	module: Mdi,
 	title: 'Material Design',
 	provider: 'mdi',
-	icons: (options = {}) => {
-		return Object.keys(Mdi).map((name) => {
-			const Icon = Mdi[name as MdiKey];
-			return {
-				name: convertFormat(name, options),
-				component: () => <Icon />,
-				tags: createTags(name, convertFormat),
-			};
-		});
-	},
-};
-
-export default configuration;
+	convertFormat,
+});

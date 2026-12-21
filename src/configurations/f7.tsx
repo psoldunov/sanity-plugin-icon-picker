@@ -1,9 +1,19 @@
 import decamelize from 'decamelize';
 import * as F7 from 'framework7-icons/react';
+import type { ComponentType } from 'react';
 import { ICON_HEIGHT, ICON_WIDTH } from '../constants';
 import type { FormatFunction, ProviderConfiguration } from '../types';
 import { createTags } from '../utils/tags';
 
+const iconStyle = { width: ICON_WIDTH, height: ICON_HEIGHT, fontSize: '20px' };
+
+/**
+ * Formats a Framework7 icon name for storage.
+ *
+ * @param name - The React component name, for example `ArrowUturnLeft`.
+ * @param options - Picker options; `outputFormat: 'react'` keeps the component name.
+ * @returns The component name in react format, otherwise the snake_case name (`arrow_uturn_left`).
+ */
 const convertFormat: FormatFunction = (name, options = {}) => {
 	if (options.outputFormat === 'react') return name;
 
@@ -13,21 +23,17 @@ const convertFormat: FormatFunction = (name, options = {}) => {
 	return decamelize(prefix, { separator });
 };
 
-const iconStyle = { width: ICON_WIDTH, height: ICON_HEIGHT, fontSize: '20px' };
-
 const configuration: ProviderConfiguration = {
 	title: 'Framework7',
 	provider: 'f7',
-	icons: (options = {}) => {
-		return Object.keys(F7).map((name) => {
-			const Component = F7[name];
-			return {
+	icons: (options = {}) =>
+		Object.entries<ComponentType<{ style: typeof iconStyle }>>(F7).map(
+			([name, Component]) => ({
 				name: convertFormat(name, options),
 				component: () => <Component style={iconStyle} />,
 				tags: createTags(name, convertFormat),
-			};
-		});
-	},
+			}),
+		),
 };
 
 export default configuration;
