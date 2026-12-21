@@ -37,12 +37,21 @@ describe('TabPanel', () => {
 	});
 	it('renders the content provided as child', () => {
 		const { getByText } = tabsRender(
-			<TabPanel provider='f7'>
+			<TabPanel provider='all-icons'>
 				<div>Child 1</div>
 			</TabPanel>,
 		);
 
 		expect(getByText('Child 1')).toBeInTheDocument();
+	});
+	it('does not render the content of an unselected panel', () => {
+		const { queryByText } = tabsRender(
+			<TabPanel provider='f7'>
+				<div>Child 1</div>
+			</TabPanel>,
+		);
+
+		expect(queryByText('Child 1')).not.toBeInTheDocument();
 	});
 });
 
@@ -65,13 +74,11 @@ describe('Tabs', () => {
 		const { container } = tabsRender(
 			<>
 				<TabList providers={mockProviders} />
-				<>
-					{mockProviders.map((provider) => (
-						<TabPanel key={provider} provider={provider}>
-							<div>{`${provider}-content`}</div>
-						</TabPanel>
-					))}
-				</>
+				{mockProviders.map((provider) => (
+					<TabPanel key={provider} provider={provider}>
+						<div>{`${provider}-content`}</div>
+					</TabPanel>
+				))}
 			</>,
 		);
 
@@ -90,13 +97,11 @@ describe('Tabs', () => {
 		const { container, getByRole } = tabsRender(
 			<>
 				<TabList providers={mockProviders} />
-				<>
-					{mockProviders.map((provider) => (
-						<TabPanel key={provider} provider={provider}>
-							<div>{`${provider}-content`}</div>
-						</TabPanel>
-					))}
-				</>
+				{mockProviders.map((provider) => (
+					<TabPanel key={provider} provider={provider}>
+						<div>{`${provider}-content`}</div>
+					</TabPanel>
+				))}
 			</>,
 		);
 

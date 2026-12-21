@@ -9,6 +9,14 @@ interface OptionsProviderProps {
 	children: ReactNode;
 }
 
+/**
+ * Shares the picker options with the components below it.
+ *
+ * @param props - Component props.
+ * @param props.options - Options to share; captured on first render.
+ * @param props.children - Tree that reads the options.
+ * @returns The context provider.
+ */
 export const OptionsProvider = ({
 	options = {},
 	children,
@@ -20,6 +28,12 @@ export const OptionsProvider = ({
 	);
 };
 
+/**
+ * Reads the shared picker options.
+ *
+ * @returns The options from the nearest `OptionsProvider`.
+ * @throws When used outside an `OptionsProvider`.
+ */
 export const useOptions = (): IconPickerOptions => {
 	const context = useContext(OptionsContext);
 	if (context === undefined) {

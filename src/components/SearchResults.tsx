@@ -1,6 +1,6 @@
 import { Button, Flex, Grid, Spinner, Text } from '@sanity/ui';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import type { RowComponentProps } from 'react-window';
 import { List } from 'react-window';
 import { styled } from 'styled-components';
@@ -15,11 +15,34 @@ const Wrapper = styled.section`
   position: relative;
 `;
 
+/** Media queries for the column counts in `COLUMN_COUNTS`, same order. */
+const COLUMN_QUERIES = [
+	'(min-width: 960px)',
+	'(min-width: 640px)',
+	'(min-width: 512px)',
+];
+
+/** Column count for each query in `COLUMN_QUERIES`, same order. */
+const COLUMN_COUNTS = [6, 4, 2];
+
+/** Column count when no query in `COLUMN_QUERIES` matches. */
+const DEFAULT_COLUMN_COUNT = 1;
+
 type RowProps = {
 	rows: IconObjectArray[];
 	renderIcon: (icon: IconObject) => ReactNode;
 };
 
+/**
+ * Renders one virtualized row of icon buttons.
+ *
+ * @param props - Row props from react-window.
+ * @param props.index - Index of the row to render.
+ * @param props.style - Positioning style from react-window.
+ * @param props.rows - Icons grouped into rows.
+ * @param props.renderIcon - Renders one icon as a button.
+ * @returns A grid holding the row's icon buttons.
+ */
 const Row = ({
 	index,
 	style,
@@ -37,6 +60,7 @@ const Row = ({
 		</Grid>
 	);
 };
+
 export type SearchResultsOnSelectCallback = (
 	icon: IconObject,
 	ele: HTMLButtonElement,
@@ -51,6 +75,18 @@ interface ISearchResults {
 	query: string;
 }
 
+/**
+ * Shows the matching icons as a virtualized grid, a spinner or an empty note.
+ *
+ * @param props - Component props.
+ * @param props.results - Icons that match the current query.
+ * @param props.selected - Icon currently stored in the field, if any.
+ * @param props.onSelect - Called with the icon and its button when one is clicked.
+ * @param props.filter - Provider to restrict the grid to; all providers when omitted.
+ * @param props.loading - Whether the search is still running.
+ * @param props.query - Current query, shown in the empty note.
+ * @returns The results area.
+ */
 const SearchResults = ({
 	results,
 	selected,
@@ -59,31 +95,26 @@ const SearchResults = ({
 	loading,
 	query,
 }: ISearchResults) => {
-	const [filtered, setFiltered] = useState<IconObjectArray[]>([]);
-	const COLUMNS_COUNT = useMedia(
-		// Media queries
-		['(min-width: 960px)', '(min-width: 640px)', '(min-width: 512px)'],
-		// Column counts (relates to above media queries by array index)
-		[6, 4, 2],
-		// Default column count
-		1,
+	const columnsCount = useMedia(
+		COLUMN_QUERIES,
+		COLUMN_COUNTS,
+		DEFAULT_COLUMN_COUNT,
 	);
 
-	const getFiltered = (items: IconObjectArray) => {
-		if (!filter || filter === ALL_CONFIGURATIONS_PROVIDER) return items;
-		return items.filter((item) => item.provider === filter);
-	};
+	const rows = useMemo(() => {
+		const icons =
+			!filter || filter === ALL_CONFIGURATIONS_PROVIDER
+				? results
+				: results.filter((item) => item.provider === filter);
+		return listToMatrix(icons, columnsCount);
+	}, [results, filter, columnsCount]);
 
-	const updateIcons = (cols: number) => {
-		const icons = getFiltered(results);
-		const mappedIcons = listToMatrix(Object.values(icons), cols);
-		setFiltered(mappedIcons);
-	};
-
-	useEffect(() => {
-		updateIcons(COLUMNS_COUNT);
-	}, [results, COLUMNS_COUNT]);
-
+	/**
+	 * Renders one icon as a selectable button.
+	 *
+	 * @param icon - Icon to render.
+	 * @returns A button that selects the icon on click.
+	 */
 	const createIconButton = (icon: IconObject) => (
 		<Button
 			key={icon.provider.concat(icon.name)}
@@ -110,17 +141,17 @@ const SearchResults = ({
 					<Spinner size={4} muted />
 				</Flex>
 			)}
-			{!loading && !!filtered.length && (
+			{!loading && !!rows.length && (
 				<List
 					rowComponent={Row}
-					rowCount={filtered.length}
+					rowCount={rows.length}
 					rowHeight={45}
-					rowProps={{ rows: filtered, renderIcon: createIconButton }}
+					rowProps={{ rows, renderIcon: createIconButton }}
 					defaultHeight={200}
 					style={{ height: '100%' }}
 				/>
 			)}
-			{!loading && !filtered.length && (
+			{!loading && !rows.length && (
 				<Flex
 					align='center'
 					justify='center'
