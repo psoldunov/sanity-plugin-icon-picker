@@ -36,17 +36,18 @@
   "scripts": {
     "build": "plugin-kit verify-package --silent && pkg-utils build --strict --check --clean",
     "clean": "rimraf dist",
-    "lint": "eslint . --fix",
-    "lint:check": "eslint .",
-    "format": "prettier --write --cache --ignore-unknown .",
-    "format:check": "prettier --check .",
+    "lint": "biome lint --write .",
+    "lint:check": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
     "link-watch": "plugin-kit link-watch",
     "check-types": "tsc --noEmit",
     "prepublishOnly": "npm run build",
     "prepare": "husky",
     "watch": "pkg-utils watch --strict",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "check": "biome check ."
   },
   "dependencies": {
     "@sanity/icons": "^5.4.1",
@@ -59,7 +60,7 @@
     "styled-components": "^6.7.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.4",
+    "@biomejs/biome": "2.6.11",
     "@sanity/browserslist-config": "^1.0.5",
     "@sanity/pkg-utils": "^14.3.6",
     "@sanity/plugin-kit": "^12.2.0",
@@ -69,29 +70,17 @@
     "@types/react": "^19.3.4",
     "baseline-browser-mapping": "^2.11.46",
     "caniuse-lite": "^1.0.30001835",
-    "eslint": "^9.39.4",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-prettier": "^5.5.6",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-unused-imports": "^4.4.1",
-    "globals": "^16.5.0",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "npm-run-all": "^4.1.5",
-    "prettier": "^3.8.4",
-    "prettier-plugin-packagejson": "^3.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",
     "rimraf": "^6.1.6",
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.1",
-    "typescript": "^7.1.2",
-    "typescript-eslint": "^8.62.0"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "react": "^18.2 || ^19",
