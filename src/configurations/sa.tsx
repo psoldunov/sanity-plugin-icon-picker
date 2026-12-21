@@ -49,9 +49,11 @@ const configuration: ProviderConfiguration = {
 				tags: [reactName, key],
 				loadSvg: async () => {
 					const { default: Glyph } = await iconImports[key]();
-					return renderToMarkup(
+					const markup = renderToMarkup(
 						<Glyph width={ICON_WIDTH} height={ICON_HEIGHT} />,
 					);
+					if (!markup) throw new Error(`Icon ${key} rendered no markup`);
+					return markup;
 				},
 			};
 		}),

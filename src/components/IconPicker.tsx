@@ -45,15 +45,23 @@ const IconPicker = ({
 	const [isPopupOpen, setIsPopupOpen] = useState(false);
 	const toast = useToast();
 	const pick = useRef(0);
-	const mounted = useRef(true);
 	const readOnlyRef = useRef(readOnly);
 	readOnlyRef.current = readOnly;
-	useEffect(() => {
-		mounted.current = true;
-		return () => {
-			mounted.current = false;
-		};
-	}, []);
+	useEffect(
+		() => () => {
+			pick.current += 1;
+		},
+		[],
+	);
+
+	/**
+	 * Tells whether a pending pick can no longer write.
+	 *
+	 * @param captured - Pick counter value taken when the pick started.
+	 * @returns True when a newer pick, a delete or an unmount moved the counter, or the field is read-only.
+	 */
+	const isStale = (captured: number) =>
+		captured !== pick.current || readOnlyRef.current;
 	const { query, loading, icons, results, setQuery } = useQuery(options);
 
 	const selected = useMemo<IconObject | null>(() => {
@@ -108,8 +116,7 @@ const IconPicker = ({
 		 * @returns Nothing.
 		 */
 		const commit = (svg?: string) => {
-			if (current !== pick.current || readOnlyRef.current || !mounted.current)
-				return;
+			if (isStale(current)) return;
 			onChange([
 				setIfMissing({
 					_type: schemaType.name,
@@ -123,7 +130,7 @@ const IconPicker = ({
 		if (!options.storeSvg) return commit();
 		if (!icon.loadSvg) return commit(ele.querySelector('svg')?.outerHTML);
 		icon.loadSvg().then(commit, () => {
-			if (current !== pick.current) return;
+			if (isStale(current)) return;
 			toast.push({
 				status: 'warning',
 				title: 'Saved without inline SVG',

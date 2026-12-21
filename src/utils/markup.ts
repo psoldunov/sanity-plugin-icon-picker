@@ -11,8 +11,10 @@ import { createRoot } from 'react-dom/client';
 export const renderToMarkup = (element: ReactElement): string => {
 	const container = document.createElement('div');
 	const root = createRoot(container);
-	flushSync(() => root.render(element));
-	const markup = container.innerHTML;
-	root.unmount();
-	return markup;
+	try {
+		flushSync(() => root.render(element));
+		return container.innerHTML;
+	} finally {
+		root.unmount();
+	}
 };

@@ -1,4 +1,6 @@
 import userEvent from '@testing-library/user-event';
+import type React from 'react';
+import { StrictMode } from 'react';
 import type { ObjectInputProps } from 'sanity';
 import { set, setIfMissing, unset } from 'sanity';
 import { setupGlobalMatchMedia } from '../../test/mocks/globals';
@@ -61,23 +63,46 @@ vi.mock('../utils/icons', () => {
  * Mounts the icon picker input with a mocked `onChange`.
  *
  * @param props - Overrides for the input props.
+ * @param wrapper - Optional wrapper rendered inside the providers.
+ * @returns The mocked `onChange`, plus `rerender` (takes prop overrides) and `unmount`.
+ */
+const mountPicker = (
+	props: Partial<ObjectInputProps> = {},
+	wrapper?: React.JSXElementConstructor<{ children: React.ReactNode }>,
+) => {
+	const onChange = vi.fn();
+	const base = {
+		schemaType: { name: 'iconPicker', options: {} },
+		value: undefined,
+		readOnly: false,
+		onChange,
+	};
+	const element = (overrides: Partial<ObjectInputProps>) => (
+		<IconPicker
+			{...({ ...base, ...props, ...overrides } as unknown as ObjectInputProps)}
+		/>
+	);
+	const result = render(element({}), { wrapper });
+	return {
+		onChange,
+		unmount: result.unmount,
+		rerender: (overrides: Partial<ObjectInputProps>) =>
+			result.rerender(element(overrides)),
+	};
+};
+
+/**
+ * Mounts the icon picker input with a mocked `onChange`.
+ *
+ * @param props - Overrides for the input props.
  * @returns The mocked `onChange` handler.
  */
-const renderPicker = (props: Partial<ObjectInputProps> = {}) => {
-	const onChange = vi.fn();
-	render(
-		<IconPicker
-			{...({
-				schemaType: { name: 'iconPicker', options: {} },
-				value: undefined,
-				readOnly: false,
-				onChange,
-				...props,
-			} as unknown as ObjectInputProps)}
-		/>,
-	);
-	return onChange;
-};
+const renderPicker = (props: Partial<ObjectInputProps> = {}) =>
+	mountPicker(props).onChange;
+
+const STORE_SVG = {
+	schemaType: { name: 'iconPicker', options: { storeSvg: true } },
+} as unknown as Partial<ObjectInputProps>;
 
 /**
  * Finds the catalog button of an icon inside the open popup.
@@ -291,6 +316,89 @@ describe('IconPicker', () => {
 		expect(
 			await screen.findByText('Saved without inline SVG'),
 		).toBeInTheDocument();
+	});
+
+	/**
+	 * Lets pending promise callbacks run before the test asserts a negative.
+	 *
+	 * @returns A promise that resolves after a short delay.
+	 */
+	const settle = () => new Promise((done) => setTimeout(done, 50));
+
+	it('never commits a pending lazy pick after Delete', async () => {
+		const user = userEvent.setup();
+		const loader = deferLoader();
+		const value = { _type: 'iconPicker', provider: 'aa', name: 'home' };
+		const onChange = renderPicker({ ...STORE_SVG, value });
+
+		await user.click(screen.getByRole('button'));
+		await user.click(screen.getByText('Edit'));
+		await user.click(await findIconButton('cc-lazy'));
+		await user.keyboard('{Escape}');
+		await vi.waitFor(() =>
+			expect(document.querySelector('dialog, [role="dialog"]')).toBeNull(),
+		);
+		await user.click(screen.getByRole('button'));
+		await user.click(screen.getByText('Delete'));
+		loader.resolve(LAZY_SVG);
+		await settle();
+
+		expect(onChange).toHaveBeenCalledTimes(1);
+		expect(onChange).toHaveBeenCalledWith(unset());
+	});
+
+	it('neither commits nor toasts when the field turns read-only mid-load', async () => {
+		const user = userEvent.setup();
+		const resolving = deferLoader();
+		const picker = mountPicker(STORE_SVG);
+		await user.click(screen.getByText('Add icon'));
+		await user.click(await findIconButton('cc-lazy'));
+		picker.rerender({ readOnly: true });
+		resolving.resolve(LAZY_SVG);
+		await settle();
+		expect(picker.onChange).not.toHaveBeenCalled();
+	});
+
+	it('neither commits nor toasts when a rejecting load ends read-only', async () => {
+		const user = userEvent.setup();
+		const loader = deferLoader();
+		const picker = mountPicker(STORE_SVG);
+		await user.click(screen.getByText('Add icon'));
+		await user.click(await findIconButton('cc-lazy'));
+		picker.rerender({ readOnly: true });
+		loader.reject(new Error('chunk failed'));
+		await settle();
+
+		expect(picker.onChange).not.toHaveBeenCalled();
+		expect(screen.queryByText('Saved without inline SVG')).toBeNull();
+	});
+
+	it('never commits a pending lazy pick after unmount', async () => {
+		const user = userEvent.setup();
+		const loader = deferLoader();
+		const picker = mountPicker(STORE_SVG);
+		await user.click(screen.getByText('Add icon'));
+		await user.click(await findIconButton('cc-lazy'));
+		picker.unmount();
+		loader.resolve(LAZY_SVG);
+		await settle();
+
+		expect(picker.onChange).not.toHaveBeenCalled();
+	});
+
+	it('still commits a lazy pick under StrictMode', async () => {
+		const user = userEvent.setup();
+		const loader = deferLoader();
+		const picker = mountPicker(STORE_SVG, StrictMode);
+		await user.click(screen.getByText('Add icon'));
+		await user.click(await findIconButton('cc-lazy'));
+		loader.resolve(LAZY_SVG);
+
+		await vi.waitFor(() => expect(picker.onChange).toHaveBeenCalled());
+		expect(picker.onChange).toHaveBeenCalledWith([
+			...lazyValue,
+			set(LAZY_SVG, ['svg']),
+		]);
 	});
 
 	it('selects the icon named like the stored value before one that only has it as a tag', async () => {
