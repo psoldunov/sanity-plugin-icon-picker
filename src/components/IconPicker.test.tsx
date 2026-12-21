@@ -77,6 +77,12 @@ const mountPicker = (
 		readOnly: false,
 		onChange,
 	};
+	/**
+	 * Builds the icon picker element from the base props, the mount props and the overrides.
+	 *
+	 * @param overrides - Props that win over the base and mount props for this render.
+	 * @returns The icon picker element for the merged props.
+	 */
 	const element = (overrides: Partial<ObjectInputProps>) => (
 		<IconPicker
 			{...({ ...base, ...props, ...overrides } as unknown as ObjectInputProps)}
@@ -347,7 +353,7 @@ describe('IconPicker', () => {
 		expect(onChange).toHaveBeenCalledWith(unset());
 	});
 
-	it('neither commits nor toasts when the field turns read-only mid-load', async () => {
+	it('never commits a resolving lazy pick after the field turns read-only', async () => {
 		const user = userEvent.setup();
 		const resolving = deferLoader();
 		const picker = mountPicker(STORE_SVG);
