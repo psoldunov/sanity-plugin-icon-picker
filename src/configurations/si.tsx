@@ -1,10 +1,15 @@
 import decamelize from 'decamelize';
 import * as Si from 'react-icons/si';
-import type { FormatFunction, ProviderConfiguration } from '../types';
-import { createTags } from '../utils/tags';
+import type { FormatFunction } from '../types';
+import { createReactIconsConfiguration } from './reactIcons';
 
-type SiKey = keyof typeof Si;
-
+/**
+ * Formats a Simple Icons name for storage.
+ *
+ * @param name - The React component name, for example `SiGithub`.
+ * @param options - Picker options; `outputFormat: 'react'` keeps the component name.
+ * @returns The component name in react format, otherwise the kebab-case name without the `Si` prefix (`github`).
+ */
 const convertFormat: FormatFunction = (name, options = {}) => {
 	if (options.outputFormat === 'react') return name;
 
@@ -15,19 +20,9 @@ const convertFormat: FormatFunction = (name, options = {}) => {
 	return decamelize(prefix, { separator });
 };
 
-const configuration: ProviderConfiguration = {
+export default createReactIconsConfiguration({
+	module: Si,
 	title: 'Simple Icons',
 	provider: 'si',
-	icons: (options = {}) => {
-		return Object.keys(Si).map((name) => {
-			const Icon = Si[name as SiKey];
-			return {
-				name: convertFormat(name, options),
-				component: () => <Icon />,
-				tags: createTags(name, convertFormat),
-			};
-		});
-	},
-};
-
-export default configuration;
+	convertFormat,
+});
