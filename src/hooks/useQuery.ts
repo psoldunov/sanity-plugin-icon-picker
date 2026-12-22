@@ -1,46 +1,41 @@
+import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { LOADING_TIMER_MS } from '../constants';
-import { getIcons } from '../utils/icons';
-import useDebouncedCallback from './useDebouncedCallback';
 import type { IconObjectArray, IconPickerOptions } from '../types';
-import type { Dispatch, SetStateAction } from 'react';
-
-interface UseQueryProps {
-  (options: IconPickerOptions): UseQueryResult;
-}
+import { getIcons } from '../utils/icons';
 
 interface UseQueryResult {
-  query: string;
-  loading: boolean;
-  results: IconObjectArray;
-  setQuery: Dispatch<SetStateAction<string>>;
+	query: string;
+	loading: boolean;
+	icons: IconObjectArray;
+	results: IconObjectArray;
+	setQuery: Dispatch<SetStateAction<string>>;
 }
 
-export const useQuery: UseQueryProps = (options) => {
-  const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [results, setResults] = useState<IconObjectArray>([]);
-  const icons = useMemo(() => getIcons(options), [options]);
+/**
+ * Searches the icon catalog by name, debounced by `LOADING_TIMER_MS`.
+ *
+ * @param options - Icon picker options that decide which icons the catalog holds.
+ * @returns The query text and its setter, the loading flag, the full catalog
+ * (`icons`) and the catalog filtered by the query (`results`).
+ */
+export const useQuery = (options: IconPickerOptions): UseQueryResult => {
+	const [query, setQuery] = useState('');
+	const [loading, setLoading] = useState(true);
+	const [results, setResults] = useState<IconObjectArray>([]);
+	const icons = useMemo(() => getIcons(options), [options]);
 
-  const debouncedFetchIcons = useDebouncedCallback(() => {
-    const queryResults = icons.filter(({ name }) =>
-      name.toLowerCase().includes(query.toLowerCase()),
-    );
-    setResults(queryResults);
-    setLoading(false);
-  }, LOADING_TIMER_MS);
+	useEffect(() => {
+		setLoading(true);
+		const timer = setTimeout(() => {
+			const needle = query.toLowerCase();
+			setResults(
+				icons.filter(({ name }) => name.toLowerCase().includes(needle)),
+			);
+			setLoading(false);
+		}, LOADING_TIMER_MS);
+		return () => clearTimeout(timer);
+	}, [query, icons]);
 
-  useEffect(() => {
-    if (!loading) {
-      setLoading(true);
-    }
-    debouncedFetchIcons();
-  }, [query]);
-
-  return {
-    query,
-    loading,
-    results,
-    setQuery,
-  };
+	return { query, loading, icons, results, setQuery };
 };

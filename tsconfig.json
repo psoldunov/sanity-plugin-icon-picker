@@ -1,17 +1,17 @@
 {
-  "extends": "./tsconfig.settings",
-  "include": [
-    "./src",
-    "./test",
-    "./package.config.ts",
-    "./jest.setup.ts",
-    "./jest.config.ts"
-  ],
-  "compilerOptions": {
-    "rootDir": ".",
-    "jsx": "react-jsx",
-    "noEmit": true,
-    "allowJs": true,
-    "types": ["node", "jest"]
-  }
+	"extends": "./tsconfig.settings",
+	"include": [
+		"./src",
+		"./test",
+		"./package.config.ts",
+		"./vitest.setup.ts",
+		"./vitest.config.ts"
+	],
+	"compilerOptions": {
+		"rootDir": ".",
+		"jsx": "react-jsx",
+		"noEmit": true,
+		"allowJs": true,
+		"types": ["node", "vitest/globals"]
+	}
 }

@@ -1,38 +1,35 @@
 import decamelize from 'decamelize';
 import * as Hi from 'react-icons/hi';
-import { createTags } from '../utils/tags';
-import type { FormatFunction, ProviderConfiguration } from '../types';
+import type { FormatFunction } from '../types';
+import { createReactIconsConfiguration } from './reactIcons';
 
-type HiKey = keyof typeof Hi;
-
+/**
+ * Formats a Hero Icons name for storage.
+ *
+ * @remarks
+ * Format reference: https://github.com/tailwindlabs/heroicons. Drops the `Hi`
+ * prefix and separates letters followed by numbers, which decamelize leaves
+ * joined.
+ *
+ * @param name - The React component name, for example `HiOutlineAnnotation`.
+ * @param options - Picker options; `outputFormat: 'react'` keeps the component name.
+ * @returns The component name in react format, otherwise the kebab-case name (`outline-annotation`).
+ */
 const convertFormat: FormatFunction = (name, options = {}) => {
-  //FORMAT REFERENCE https://github.com/tailwindlabs/heroicons
-  if (options.outputFormat === 'react') return name;
+	if (options.outputFormat === 'react') return name;
 
-  const separator = '-';
+	const separator = '-';
 
-  //Remove react icon prefixes/identifiers Hi
-  const reactPrefix = name.replace(/^(Hi)(.*$)/, '$2');
+	const reactPrefix = name.replace(/^(Hi)(.*$)/, '$2');
 
-  //Separate letters followed by numbers (decamelize defaults to omitting separation of letter followed by number)
-  const prefix = reactPrefix.replace(/([a-z])([0-9])/i, `$1${separator}$2`);
+	const prefix = reactPrefix.replace(/([a-z])([0-9])/i, `$1${separator}$2`);
 
-  return decamelize(prefix, { separator });
+	return decamelize(prefix, { separator });
 };
 
-const configuration: ProviderConfiguration = {
-  title: 'Hero Icons',
-  provider: 'hi',
-  icons: (options = {}) => {
-    return Object.keys(Hi).map((name) => {
-      const Icon = Hi[name as HiKey];
-      return {
-        name: convertFormat(name, options),
-        component: () => <Icon />,
-        tags: createTags(name, convertFormat),
-      };
-    });
-  },
-};
-
-export default configuration;
+export default createReactIconsConfiguration({
+	module: Hi,
+	title: 'Hero Icons',
+	provider: 'hi',
+	convertFormat,
+});
